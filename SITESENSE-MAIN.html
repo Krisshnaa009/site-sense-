@@ -1,0 +1,2569 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SiteSense AI — AI Website Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif&family=JetBrains+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --font-body: "DM Sans", system-ui, sans-serif;
+        --font-display: "Instrument Serif", Georgia, serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        --sidebar-w: 260px;
+      }
+      [data-theme="dark"] {
+        --bg: #08090d;
+        --bg-elevated: #0f1117;
+        --surface: #161822;
+        --surface-hover: #1c1f2e;
+        --border: #1f2235;
+        --border-subtle: #171929;
+        --text: #e8e9ed;
+        --text-secondary: #8b8fa3;
+        --text-muted: #565a6e;
+        --primary: #6366f1;
+        --primary-hover: #818cf8;
+        --primary-bg: rgba(99, 102, 241, 0.08);
+        --primary-border: rgba(99, 102, 241, 0.2);
+        --success: #22c55e;
+        --success-bg: rgba(34, 197, 94, 0.08);
+        --warning: #f59e0b;
+        --warning-bg: rgba(245, 158, 11, 0.08);
+        --danger: #ef4444;
+        --danger-bg: rgba(239, 68, 68, 0.08);
+        --info: #06b6d4;
+        --info-bg: rgba(6, 182, 212, 0.08);
+        --violet: #a855f7;
+        --violet-bg: rgba(168, 85, 247, 0.08);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+        --shadow-lg:
+          0 4px 12px rgba(0, 0, 0, 0.5), 0 16px 48px rgba(0, 0, 0, 0.4);
+        --glow: 0 0 40px rgba(99, 102, 241, 0.15);
+      }
+      [data-theme="light"] {
+        --bg: #f8f9fc;
+        --bg-elevated: #ffffff;
+        --surface: #ffffff;
+        --surface-hover: #f1f3f9;
+        --border: #e2e4ec;
+        --border-subtle: #eceef4;
+        --text: #111322;
+        --text-secondary: #5e6175;
+        --text-muted: #9396a8;
+        --primary: #4f46e5;
+        --primary-hover: #6366f1;
+        --primary-bg: rgba(79, 70, 229, 0.06);
+        --primary-border: rgba(79, 70, 229, 0.15);
+        --success: #16a34a;
+        --success-bg: rgba(22, 163, 74, 0.06);
+        --warning: #d97706;
+        --warning-bg: rgba(217, 119, 6, 0.06);
+        --danger: #dc2626;
+        --danger-bg: rgba(220, 38, 38, 0.06);
+        --info: #0891b2;
+        --info-bg: rgba(8, 145, 178, 0.06);
+        --violet: #9333ea;
+        --violet-bg: rgba(147, 51, 234, 0.06);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+        --shadow-lg:
+          0 4px 12px rgba(0, 0, 0, 0.08), 0 16px 48px rgba(0, 0, 0, 0.06);
+        --glow: 0 0 40px rgba(79, 70, 229, 0.08);
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+        border: none;
+        background: none;
+        color: inherit;
+      }
+      input,
+      textarea,
+      select {
+        font-family: inherit;
+        color: inherit;
+      }
+      ::selection {
+        background: var(--primary);
+        color: #fff;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: var(--radius);
+        font-weight: 500;
+        font-size: 14px;
+        transition: all var(--transition);
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 2px 12px rgba(99, 102, 241, 0.3);
+      }
+      .btn-primary:hover {
+        background: var(--primary-hover);
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        transform: translateY(-1px);
+      }
+      .btn-secondary {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--text);
+      }
+      .btn-secondary:hover {
+        background: var(--surface-hover);
+        border-color: var(--text-muted);
+      }
+      .btn-ghost {
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        color: var(--text);
+        background: var(--surface);
+      }
+      .btn-lg {
+        padding: 14px 28px;
+        font-size: 16px;
+        border-radius: var(--radius-lg);
+      }
+      .btn-sm {
+        padding: 6px 14px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      .btn-icon {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        transition: border-color var(--transition);
+      }
+      .card:hover {
+        border-color: var(--text-muted);
+      }
+      .input {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        font-size: 14px;
+        transition: all var(--transition);
+        outline: none;
+      }
+      .input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-bg);
+      }
+      .input-lg {
+        padding: 14px 18px;
+        font-size: 16px;
+        border-radius: var(--radius-lg);
+      }
+      .input-icon {
+        position: relative;
+      }
+      .input-icon .input {
+        padding-left: 40px;
+      }
+      .input-icon svg {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .badge-primary {
+        background: var(--primary-bg);
+        color: var(--primary);
+        border: 1px solid var(--primary-border);
+      }
+      .badge-success {
+        background: var(--success-bg);
+        color: var(--success);
+      }
+      .badge-warning {
+        background: var(--warning-bg);
+        color: var(--warning);
+      }
+      .badge-danger {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      .badge-info {
+        background: var(--info-bg);
+        color: var(--info);
+      }
+      .progress {
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 4px;
+        transition: width 0.6s ease;
+      }
+      .score-ring {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .score-ring svg {
+        transform: rotate(-90deg);
+      }
+      .score-ring .value {
+        position: absolute;
+        font-weight: 700;
+        font-size: var(--ring-font-size, 20px);
+      }
+      #app-layout {
+        display: none;
+        min-height: 100vh;
+      }
+      #app-layout.active {
+        display: flex;
+      }
+      .sidebar {
+        width: var(--sidebar-w);
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+      }
+      .sidebar-header {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .sidebar-logo-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--primary), var(--violet));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .sidebar-nav {
+        flex: 1;
+        padding: 16px 12px;
+        overflow-y: auto;
+      }
+      .sidebar-section {
+        margin-bottom: 24px;
+      }
+      .sidebar-section-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0 8px;
+        margin-bottom: 8px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 450;
+        color: var(--text-secondary);
+        transition: all var(--transition);
+        cursor: pointer;
+        margin-bottom: 2px;
+      }
+      .nav-item:hover {
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+      .nav-item.active {
+        background: var(--primary-bg);
+        color: var(--primary);
+      }
+      .nav-item.active svg {
+        color: var(--primary);
+      }
+      .nav-item svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        color: var(--text-muted);
+        transition: color var(--transition);
+      }
+      .nav-item:hover svg {
+        color: var(--text);
+      }
+      .sidebar-footer {
+        padding: 16px;
+        border-top: 1px solid var(--border);
+      }
+      .sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidebar-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--primary-bg);
+        border: 1px solid var(--primary-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--primary);
+      }
+      .sidebar-user-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .sidebar-user-name {
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sidebar-user-email {
+        font-size: 11px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .main-area {
+        margin-left: var(--sidebar-w);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .topbar {
+        height: 64px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        background: var(--bg-elevated);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .topbar-search {
+        position: relative;
+        width: 320px;
+      }
+      .topbar-search .input {
+        padding-left: 36px;
+        background: var(--bg);
+        border-color: var(--border-subtle);
+        height: 38px;
+        font-size: 13px;
+      }
+      .topbar-search svg {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: var(--text-muted);
+      }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .page-content {
+        flex: 1;
+        padding: 32px;
+        max-width: 1400px;
+        width: 100%;
+      }
+      .page-header {
+        margin-bottom: 32px;
+      }
+      .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-family: var(--font-body);
+      }
+      .page-subtitle {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+      .landing-page {
+        display: none;
+        min-height: 100vh;
+      }
+      .landing-page.active {
+        display: block;
+      }
+      .landing-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: rgba(8, 9, 13, 0.8);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      [data-theme="light"] .landing-nav {
+        background: rgba(248, 249, 252, 0.85);
+      }
+      .landing-nav-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .landing-nav-links {
+        display: flex;
+        gap: 32px;
+      }
+      .landing-nav-links a {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 450;
+        transition: color var(--transition);
+      }
+      .landing-nav-links a:hover {
+        color: var(--text);
+      }
+      .hero {
+        padding: 160px 0 100px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 60% 50% at 50% 0%,
+          var(--primary-bg),
+          transparent
+        );
+        pointer-events: none;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 20px;
+        background: var(--primary-bg);
+        border: 1px solid var(--primary-border);
+        font-size: 13px;
+        color: var(--primary);
+        font-weight: 500;
+        margin-bottom: 32px;
+      }
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(48px, 7vw, 80px);
+        font-weight: 400;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin-bottom: 24px;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: var(--primary);
+      }
+      .hero-subtitle {
+        font-size: 18px;
+        color: var(--text-secondary);
+        max-width: 560px;
+        margin: 0 auto 40px;
+        line-height: 1.7;
+      }
+      .hero-form {
+        max-width: 540px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .hero-form .input {
+        height: 56px;
+        padding-left: 48px;
+        padding-right: 140px;
+        font-size: 16px;
+        border-radius: 14px;
+        background: var(--surface);
+        border-color: var(--border);
+        box-shadow: var(--shadow);
+      }
+      .hero-form .input:focus {
+        border-color: var(--primary);
+        box-shadow:
+          var(--glow),
+          0 0 0 3px var(--primary-bg);
+      }
+      .hero-form > svg {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        color: var(--text-muted);
+      }
+      .hero-form .btn {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        bottom: 6px;
+        padding: 0 24px;
+        border-radius: 10px;
+      }
+      .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        margin-top: 64px;
+        padding-top: 48px;
+        border-top: 1px solid var(--border);
+      }
+      .hero-stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .hero-stat-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+      .landing-section {
+        padding: 100px 0;
+      }
+      .landing-section-title {
+        text-align: center;
+        margin-bottom: 56px;
+      }
+      .landing-section-title h2 {
+        font-family: var(--font-display);
+        font-size: 42px;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+      }
+      .landing-section-title h2 em {
+        font-style: italic;
+        color: var(--primary);
+      }
+      .landing-section-title p {
+        font-size: 16px;
+        color: var(--text-secondary);
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .feature-card {
+        padding: 32px;
+        border-radius: var(--radius-xl);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+      }
+      .feature-card:hover {
+        border-color: var(--primary-border);
+        transform: translateY(-2px);
+        box-shadow: var(--glow);
+      }
+      .feature-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+      .feature-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      .feature-card h3 {
+        font-size: 17px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .feature-card p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.7;
+      }
+      .auth-page {
+        display: none;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        position: relative;
+      }
+      .auth-page.active {
+        display: flex;
+      }
+      .auth-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 40% 40% at 50% 50%,
+          var(--primary-bg),
+          transparent
+        );
+      }
+      .auth-card {
+        width: 100%;
+        max-width: 420px;
+        position: relative;
+        z-index: 2;
+      }
+      .auth-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 32px;
+        font-weight: 700;
+        font-size: 20px;
+      }
+      .auth-title {
+        font-family: var(--font-display);
+        font-size: 36px;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+      .auth-subtitle {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-bottom: 32px;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 32px;
+      }
+      .stat-card {
+        padding: 20px;
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .stat-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .analyze-container {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 80px 24px;
+      }
+      .analyze-title {
+        font-family: var(--font-display);
+        font-size: 42px;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+      .analyze-subtitle {
+        text-align: center;
+        color: var(--text-secondary);
+        margin-bottom: 40px;
+      }
+      .analyze-form {
+        position: relative;
+      }
+      .analyze-form .input {
+        height: 60px;
+        padding-left: 48px;
+        padding-right: 150px;
+        font-size: 16px;
+        border-radius: 14px;
+        background: var(--surface);
+      }
+      .analyze-form > svg {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        color: var(--text-muted);
+      }
+      .analyze-form .btn {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        bottom: 6px;
+        padding: 0 24px;
+        border-radius: 10px;
+      }
+      .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 64px - 64px);
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .chat-header {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .chat-msg {
+        display: flex;
+        gap: 12px;
+        max-width: 80%;
+      }
+      .chat-msg.user {
+        margin-left: auto;
+        flex-direction: row-reverse;
+      }
+      .chat-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+      .chat-avatar.ai {
+        background: var(--primary-bg);
+        color: var(--primary);
+        border: 1px solid var(--primary-border);
+      }
+      .chat-avatar.user {
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .chat-bubble {
+        padding: 14px 18px;
+        border-radius: 16px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .chat-msg:not(.user) .chat-bubble {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top-left-radius: 4px;
+      }
+      .chat-msg.user .chat-bubble {
+        background: var(--primary);
+        color: #fff;
+        border-top-right-radius: 4px;
+      }
+      .chat-input-area {
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+      }
+      .chat-input-form {
+        display: flex;
+        gap: 8px;
+        position: relative;
+      }
+      .chat-input-form .input {
+        padding-right: 100px;
+      }
+      .chat-input-form .btn {
+        position: absolute;
+        right: 4px;
+        top: 4px;
+        bottom: 4px;
+      }
+      @media (max-width: 1024px) {
+        .features-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+        .main-area {
+          margin-left: 0;
+        }
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+        .landing-nav-links {
+          display: none;
+        }
+        .hero-stats {
+          flex-direction: column;
+          gap: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="landing-page" class="landing-page"></div>
+    <div id="auth-page" class="auth-page"></div>
+    <div id="app-layout">
+      <aside class="sidebar" id="sidebar"></aside>
+      <div class="main-area">
+        <header class="topbar" id="topbar"></header>
+        <div class="page-content" id="page-content"></div>
+      </div>
+    </div>
+
+    <script>
+      const ICONS = {
+        search:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+        dashboard:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+        plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+        history:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+        chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+        settings:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        palette:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+        barChart:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',
+        bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+        sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>',
+        zap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        shield:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        globe:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+        check:
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+        checkCircle:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+        arrowRight:
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+        externalLink:
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+        send: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+        bot: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>',
+        phone:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+        lightbulb:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>',
+        credit:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+        trophy:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        chevronDown:
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>',
+      };
+
+      const SIMULATED_ANALYSES = [
+        {
+          id: 1,
+          url: "https://stripe.com",
+          status: "completed",
+          overallScore: 91,
+          seoScore: 94,
+          performanceScore: 88,
+          accessibilityScore: 92,
+          securityScore: 95,
+          uxScore: 89,
+          mobileScore: 90,
+          createdAt: "2025-06-28T10:30:00Z",
+          aiSummary:
+            "Stripe.com demonstrates excellent technical health with industry-leading security practices and strong performance metrics.",
+          issues: [
+            {
+              id: 1,
+              category: "seo",
+              title: "Missing structured data on blog pages",
+              severity: "medium",
+              description: "Blog articles lack Article schema markup.",
+              aiSolution: "Add Article JSON-LD schema to all blog post pages.",
+              estimatedImpact: "Rich snippet eligibility",
+              priority: "quick_win",
+            },
+            {
+              id: 2,
+              category: "performance",
+              title: "Large hero image not optimized",
+              severity: "high",
+              description: "Hero banner is 2.4MB PNG.",
+              aiSolution: "Convert to WebP format with responsive srcset.",
+              estimatedImpact: "40-60% reduction in load time",
+              priority: "high_impact",
+            },
+            {
+              id: 3,
+              category: "accessibility",
+              title: "Low contrast on secondary buttons",
+              severity: "medium",
+              description: "Contrast ratio 3.8:1, below WCAG AA 4.5:1.",
+              aiSolution: "Darken button text to achieve 5.2:1 ratio.",
+              estimatedImpact: "Better readability",
+              priority: "quick_win",
+            },
+            {
+              id: 4,
+              category: "security",
+              title: "HSTS header missing preload",
+              severity: "low",
+              description: "HSTS set but without preload directive.",
+              aiSolution: "Add preload and submit to hstspreload.org.",
+              estimatedImpact: "Complete HSTS protection",
+              priority: "quick_win",
+            },
+            {
+              id: 5,
+              category: "ux",
+              title: "Footer navigation too deep",
+              severity: "medium",
+              description: "Footer has 4 levels of nesting.",
+              aiSolution: "Flatten to max 2 levels.",
+              estimatedImpact: "Improved navigation",
+              priority: "medium_effort",
+            },
+          ],
+        },
+        {
+          id: 2,
+          url: "https://github.com",
+          status: "completed",
+          overallScore: 84,
+          seoScore: 88,
+          performanceScore: 76,
+          accessibilityScore: 85,
+          securityScore: 90,
+          uxScore: 82,
+          mobileScore: 79,
+          createdAt: "2025-06-27T14:15:00Z",
+          aiSummary:
+            "GitHub scores well overall with strong security practices. Performance suffers from heavy JavaScript bundles.",
+          issues: [
+            {
+              id: 6,
+              category: "performance",
+              title: "JavaScript bundle exceeds 1.2MB",
+              severity: "critical",
+              description: "Main JS bundle is 1.2MB uncompressed.",
+              aiSolution: "Implement code splitting with dynamic imports.",
+              estimatedImpact: "50% reduction in JS load time",
+              priority: "high_impact",
+            },
+            {
+              id: 7,
+              category: "seo",
+              title: "Duplicate title tags on paginated pages",
+              severity: "high",
+              description: "Pages 2-5 share identical titles.",
+              aiSolution: "Add page numbers to title tags.",
+              estimatedImpact: "Better crawlability",
+              priority: "quick_win",
+            },
+            {
+              id: 8,
+              category: "mobile",
+              title: "Touch targets too small in mobile nav",
+              severity: "high",
+              description: "Menu items are 28px tall, below 44px minimum.",
+              aiSolution: "Increase to 44px with 12px padding.",
+              estimatedImpact: "Reduced tap errors",
+              priority: "quick_win",
+            },
+            {
+              id: 9,
+              category: "accessibility",
+              title: "Missing ARIA labels on icon buttons",
+              severity: "medium",
+              description: "12 icon-only buttons lack aria-label.",
+              aiSolution: "Add descriptive aria-labels.",
+              estimatedImpact: "Screen reader compliance",
+              priority: "quick_win",
+            },
+          ],
+        },
+        {
+          id: 3,
+          url: "https://notion.so",
+          status: "completed",
+          overallScore: 78,
+          seoScore: 72,
+          performanceScore: 68,
+          accessibilityScore: 80,
+          securityScore: 85,
+          uxScore: 90,
+          mobileScore: 75,
+          createdAt: "2025-06-26T09:00:00Z",
+          aiSummary:
+            "Notion excels in UX design but has significant performance issues with render-blocking resources.",
+          issues: [
+            {
+              id: 10,
+              category: "performance",
+              title: "Render-blocking CSS not optimized",
+              severity: "critical",
+              description: "3 CSS files totaling 340KB block rendering.",
+              aiSolution:
+                "Inline critical CSS and defer non-critical stylesheets.",
+              estimatedImpact: "Improve FCP by 1.5-2.5s",
+              priority: "high_impact",
+            },
+            {
+              id: 11,
+              category: "seo",
+              title: "Missing meta descriptions on 15 pages",
+              severity: "high",
+              description: "Key landing pages lack meta descriptions.",
+              aiSolution: "Write unique meta descriptions (150-160 chars).",
+              estimatedImpact: "Up to 5.8% CTR increase",
+              priority: "quick_win",
+            },
+            {
+              id: 12,
+              category: "mobile",
+              title: "Content overflow on small screens",
+              severity: "high",
+              description: "Tables overflow horizontally on <375px.",
+              aiSolution: "Add overflow-x:auto to table wrappers.",
+              estimatedImpact: "Better mobile experience",
+              priority: "medium_effort",
+            },
+          ],
+        },
+        {
+          id: 4,
+          url: "https://linear.app",
+          status: "completed",
+          overallScore: 88,
+          seoScore: 82,
+          performanceScore: 92,
+          accessibilityScore: 86,
+          securityScore: 88,
+          uxScore: 94,
+          mobileScore: 84,
+          createdAt: "2025-06-25T16:45:00Z",
+          aiSummary:
+            "Linear.app showcases exceptional UX design and fast performance. SEO could be improved.",
+          issues: [
+            {
+              id: 13,
+              category: "seo",
+              title: "No sitemap.xml found",
+              severity: "medium",
+              description: "Site does not expose XML sitemap.",
+              aiSolution: "Generate and serve sitemap.xml.",
+              estimatedImpact: "Improved crawl efficiency",
+              priority: "quick_win",
+            },
+            {
+              id: 14,
+              category: "security",
+              title: "Cookie missing SameSite attribute",
+              severity: "high",
+              description: "Session cookie lacks SameSite flag.",
+              aiSolution: "Set SameSite=Lax or Strict on cookies.",
+              estimatedImpact: "CSRF prevention",
+              priority: "quick_win",
+            },
+          ],
+        },
+        {
+          id: 5,
+          url: "https://vercel.com",
+          status: "completed",
+          overallScore: 93,
+          seoScore: 90,
+          performanceScore: 96,
+          accessibilityScore: 91,
+          securityScore: 93,
+          uxScore: 92,
+          mobileScore: 88,
+          createdAt: "2025-06-24T11:30:00Z",
+          aiSummary:
+            "Vercel.com achieves top-tier scores across all categories. Best-in-class performance.",
+          issues: [
+            {
+              id: 15,
+              category: "accessibility",
+              title: "Skip navigation link missing",
+              severity: "medium",
+              description: "No skip-to-content link.",
+              aiSolution:
+                "Add skip-to-content link as first focusable element.",
+              estimatedImpact: "Better keyboard navigation",
+              priority: "quick_win",
+            },
+          ],
+        },
+      ];
+
+      let currentPage = "landing";
+      let currentAnalysisId = null;
+      let chatMessages = [];
+      let selectedPageType = "Homepage";
+      let redesignData = null;
+
+      function initTheme() {
+        const saved = localStorage.getItem("sitesense-theme");
+        if (saved) document.documentElement.setAttribute("data-theme", saved);
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("sitesense-theme", next);
+      }
+
+      function navigate(page, params) {
+        currentPage = page;
+        if (params) currentAnalysisId = params.id || null;
+
+        document.getElementById("landing-page").classList.remove("active");
+        document.getElementById("auth-page").classList.remove("active");
+        document.getElementById("app-layout").classList.remove("active");
+
+        if (page === "landing") {
+          document.getElementById("landing-page").classList.add("active");
+          renderLanding();
+        } else if (page === "auth") {
+          document.getElementById("auth-page").classList.add("active");
+          renderAuth();
+        } else {
+          document.getElementById("app-layout").classList.add("active");
+          renderSidebar();
+          renderTopbar();
+          renderPage();
+        }
+        window.scrollTo(0, 0);
+      }
+
+      function scoreRing(score, size = 48) {
+        const r = (size - 8) / 2;
+        const circ = 2 * Math.PI * r;
+        const offset = circ - (score / 100) * circ;
+        const color =
+          score >= 90
+            ? "var(--success)"
+            : score >= 70
+              ? "var(--warning)"
+              : "var(--danger)";
+        const fontSize = size > 60 ? 22 : size > 40 ? 16 : 12;
+        return (
+          '<div class="score-ring" style="width:' +
+          size +
+          "px;height:" +
+          size +
+          "px;--ring-font-size:" +
+          fontSize +
+          'px"><svg width="' +
+          size +
+          '" height="' +
+          size +
+          '"><circle cx="' +
+          size / 2 +
+          '" cy="' +
+          size / 2 +
+          '" r="' +
+          r +
+          '" fill="none" stroke="var(--border)" stroke-width="4"/><circle cx="' +
+          size / 2 +
+          '" cy="' +
+          size / 2 +
+          '" r="' +
+          r +
+          '" fill="none" stroke="' +
+          color +
+          '" stroke-width="4" stroke-dasharray="' +
+          circ +
+          '" stroke-dashoffset="' +
+          offset +
+          '" stroke-linecap="round"/></svg><span class="value" style="color:' +
+          color +
+          '">' +
+          score +
+          "</span></div>"
+        );
+      }
+
+      function renderLanding() {
+        document.getElementById("landing-page").innerHTML =
+          '<nav class="landing-nav"><div class="landing-nav-inner"><div class="sidebar-logo"><div class="sidebar-logo-mark">S</div> SiteSense AI</div><div class="landing-nav-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div><div style="display:flex;gap:10px"><button class="btn btn-ghost" onclick="navigate(\'auth\')">Log in</button><button class="btn btn-primary" onclick="navigate(\'dashboard\')">Get Started</button></div></div></nav>' +
+          '<section class="hero"><div class="hero-bg"></div><div class="container hero-content"><div class="hero-badge">AI-Powered Website Intelligence</div><h1 class="hero-title">The Bloomberg Terminal<br>for <em>Website Health</em></h1><p class="hero-subtitle">Transform raw website data into boardroom-ready insights. AI-powered analysis of SEO, performance, accessibility, and security.</p><form class="hero-form" onsubmit="event.preventDefault();navigate(\'analyze\')">' +
+          ICONS.search +
+          '<input class="input input-lg" type="url" placeholder="https://example.com" required><button class="btn btn-primary" type="submit">Analyze ' +
+          ICONS.arrowRight +
+          '</button></form><div class="hero-stats"><div><div class="hero-stat-value">25,000+</div><div class="hero-stat-label">Sites Analyzed</div></div><div><div class="hero-stat-value">98%</div><div class="hero-stat-label">Accuracy Rate</div></div><div><div class="hero-stat-value">1.2M</div><div class="hero-stat-label">Issues Fixed</div></div></div></div></section>' +
+          '<section class="landing-section" id="features" style="background:var(--bg-elevated)"><div class="container"><div class="landing-section-title"><h2>Deep, <em>actionable</em> intelligence</h2><p>Get precise issues, severity levels, and AI-generated solutions.</p></div><div class="features-grid">' +
+          [
+            {
+              icon: "zap",
+              color: "var(--warning)",
+              bg: "var(--warning-bg)",
+              title: "Performance Profiling",
+              desc: "Identify blocking scripts, oversized payloads, and bottlenecks.",
+            },
+            {
+              icon: "shield",
+              color: "var(--success)",
+              bg: "var(--success-bg)",
+              title: "Security Audits",
+              desc: "Detect missing headers, vulnerable dependencies, and unsafe links.",
+            },
+            {
+              icon: "barChart",
+              color: "var(--info)",
+              bg: "var(--info-bg)",
+              title: "Technical SEO",
+              desc: "Schema validation, crawlability checks, and keyword optimization.",
+            },
+            {
+              icon: "checkCircle",
+              color: "var(--success)",
+              bg: "var(--success-bg)",
+              title: "Accessibility (WCAG)",
+              desc: "Color contrast, ARIA labels, keyboard navigation checks.",
+            },
+            {
+              icon: "phone",
+              color: "var(--violet)",
+              bg: "var(--violet-bg)",
+              title: "Mobile Analysis",
+              desc: "Touch targets, responsive breakpoints, and mobile UX scoring.",
+            },
+            {
+              icon: "lightbulb",
+              color: "var(--violet)",
+              bg: "var(--violet-bg)",
+              title: "AI Business Insights",
+              desc: "Plain-language explanations of how issues impact conversions.",
+            },
+          ]
+            .map(function (f) {
+              return (
+                '<div class="feature-card"><div class="feature-icon" style="background:' +
+                f.bg +
+                ";color:" +
+                f.color +
+                '">' +
+                ICONS[f.icon] +
+                "</div><h3>" +
+                f.title +
+                "</h3><p>" +
+                f.desc +
+                "</p></div>"
+              );
+            })
+            .join("") +
+          "</div></div></section>" +
+          '<section class="landing-section" id="pricing" style="background:var(--bg-elevated)"><div class="container"><div class="landing-section-title"><h2>Simple, transparent <em>pricing</em></h2><p>Start free. Scale when ready.</p></div><div class="features-grid">' +
+          [
+            {
+              name: "Free",
+              price: "$0",
+              period: "/mo",
+              desc: "For personal projects",
+              features: [
+                "5 analyses/month",
+                "Basic AI insights",
+                "7-day history",
+              ],
+              popular: false,
+            },
+            {
+              name: "Pro",
+              price: "$29",
+              period: "/mo",
+              desc: "For developers",
+              features: [
+                "100 analyses/month",
+                "Advanced AI",
+                "Unlimited history",
+                "Priority support",
+              ],
+              popular: true,
+            },
+            {
+              name: "Enterprise",
+              price: "$99",
+              period: "/mo",
+              desc: "For teams",
+              features: [
+                "Unlimited analyses",
+                "Custom AI",
+                "API access",
+                "White-label reports",
+              ],
+              popular: false,
+            },
+          ]
+            .map(function (p) {
+              return (
+                '<div class="card" style="' +
+                (p.popular
+                  ? "border-color:var(--primary);box-shadow:var(--glow)"
+                  : "") +
+                '"><div style="font-size:18px;font-weight:600;margin-bottom:4px">' +
+                p.name +
+                '</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">' +
+                p.desc +
+                '</div><div style="font-size:36px;font-weight:700;letter-spacing:-0.03em;margin-bottom:4px">' +
+                p.price +
+                '<span style="font-size:14px;font-weight:400;color:var(--text-muted)">' +
+                p.period +
+                '</span></div><div style="margin:20px 0;display:flex;flex-direction:column;gap:10px">' +
+                p.features
+                  .map(function (f) {
+                    return (
+                      '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="color:var(--success)">' +
+                      ICONS.check +
+                      "</span>" +
+                      f +
+                      "</div>"
+                    );
+                  })
+                  .join("") +
+                '</div><button class="btn ' +
+                (p.popular ? "btn-primary" : "btn-secondary") +
+                '" style="width:100%" onclick="navigate(\'dashboard\')">' +
+                (p.popular ? "Get Started" : "Choose Plan") +
+                "</button></div>"
+              );
+            })
+            .join("") +
+          "</div></div></section>" +
+          '<footer style="border-top:1px solid var(--border);padding:48px 0"><div class="container" style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;color:var(--text-muted)">&copy; 2025 SiteSense AI. All rights reserved.</div><div style="display:flex;gap:24px"><a href="#" style="font-size:13px;color:var(--text-muted)">Privacy</a><a href="#" style="font-size:13px;color:var(--text-muted)">Terms</a></div></div></footer>';
+      }
+
+      function renderAuth() {
+        document.getElementById("auth-page").innerHTML =
+          '<div class="auth-bg"></div><div class="auth-card"><div class="auth-logo"><div class="sidebar-logo-mark">S</div> SiteSense AI</div><h2 class="auth-title">Welcome back</h2><p class="auth-subtitle">Enter your details to sign in</p><div class="card" style="border-color:var(--border)"><form onsubmit="event.preventDefault();navigate(\'dashboard\')" style="display:flex;flex-direction:column;gap:16px"><div><label style="font-size:13px;font-weight:500;margin-bottom:4px;display:block">Email</label><input class="input" type="email" placeholder="name@example.com" required></div><div><label style="font-size:13px;font-weight:500;margin-bottom:4px;display:block">Password</label><input class="input" type="password" placeholder="Enter password" required></div><button class="btn btn-primary btn-lg" type="submit" style="width:100%">Sign In ' +
+          ICONS.arrowRight +
+          '</button></form></div><div style="text-align:center;margin-top:24px;font-size:14px;color:var(--text-secondary)">Don\'t have an account? <a onclick="navigate(\'dashboard\')" style="color:var(--primary);font-weight:500;cursor:pointer">Sign up</a></div></div>';
+      }
+
+      function renderSidebar() {
+        const navItems = [
+          { id: "dashboard", label: "Dashboard", icon: "dashboard" },
+          { id: "analyze", label: "New Analysis", icon: "plus" },
+          { id: "reports", label: "Reports", icon: "file" },
+          { id: "competitor", label: "Competitor Intel", icon: "trophy" },
+          { id: "chat", label: "AI Consultant", icon: "chat" },
+          { id: "redesign", label: "Redesign Studio", icon: "palette" },
+          { id: "analytics", label: "Analytics", icon: "barChart" },
+          { id: "history", label: "History", icon: "history" },
+          { id: "billing", label: "Billing", icon: "credit" },
+          { id: "settings", label: "Settings", icon: "settings" },
+        ];
+        document.getElementById("sidebar").innerHTML =
+          '<div class="sidebar-header"><div class="sidebar-logo"><div class="sidebar-logo-mark">S</div> SiteSense AI</div></div>' +
+          '<nav class="sidebar-nav"><div class="sidebar-section"><div class="sidebar-section-title">Main</div>' +
+          navItems
+            .slice(0, 4)
+            .map(function (i) {
+              return (
+                '<div class="nav-item' +
+                (currentPage === i.id ? " active" : "") +
+                '" onclick="navigate(\'' +
+                i.id +
+                "')\">" +
+                ICONS[i.icon] +
+                "<span>" +
+                i.label +
+                "</span></div>"
+              );
+            })
+            .join("") +
+          '</div><div class="sidebar-section"><div class="sidebar-section-title">AI Tools</div>' +
+          navItems
+            .slice(4, 7)
+            .map(function (i) {
+              return (
+                '<div class="nav-item' +
+                (currentPage === i.id ? " active" : "") +
+                '" onclick="navigate(\'' +
+                i.id +
+                "')\">" +
+                ICONS[i.icon] +
+                "<span>" +
+                i.label +
+                "</span></div>"
+              );
+            })
+            .join("") +
+          '</div><div class="sidebar-section"><div class="sidebar-section-title">Account</div>' +
+          navItems
+            .slice(7)
+            .map(function (i) {
+              return (
+                '<div class="nav-item' +
+                (currentPage === i.id ? " active" : "") +
+                '" onclick="navigate(\'' +
+                i.id +
+                "')\">" +
+                ICONS[i.icon] +
+                "<span>" +
+                i.label +
+                "</span></div>"
+              );
+            })
+            .join("") +
+          "</div></nav>" +
+          '<div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-avatar">JD</div><div class="sidebar-user-info"><div class="sidebar-user-name">John Doe</div><div class="sidebar-user-email">john@example.com</div></div></div></div>';
+      }
+
+      function renderTopbar() {
+        document.getElementById("topbar").innerHTML =
+          '<div class="topbar-search">' +
+          ICONS.search +
+          '<input class="input" placeholder="Search URLs, reports..."></div>' +
+          '<div class="topbar-actions"><button class="btn btn-ghost btn-icon" onclick="toggleTheme()" title="Toggle theme">' +
+          ICONS.sun +
+          '</button><button class="btn btn-ghost btn-icon" title="Notifications">' +
+          ICONS.bell +
+          '</button><button class="btn btn-primary btn-sm" onclick="navigate(\'analyze\')">' +
+          ICONS.plus +
+          " New Analysis</button></div>";
+      }
+
+      function renderPage() {
+        const el = document.getElementById("page-content");
+        switch (currentPage) {
+          case "dashboard":
+            el.innerHTML = renderDashboard();
+            break;
+          case "analyze":
+            el.innerHTML = renderAnalyze();
+            break;
+          case "results":
+            el.innerHTML = renderResults();
+            break;
+          case "chat":
+            el.innerHTML = renderChat();
+            break;
+          case "reports":
+            el.innerHTML = renderReports();
+            break;
+          case "competitor":
+            el.innerHTML = renderCompetitor();
+            break;
+          case "analytics":
+            el.innerHTML = renderAnalytics();
+            break;
+          case "redesign":
+            el.innerHTML = renderRedesign();
+            break;
+          case "history":
+            el.innerHTML = renderHistory();
+            break;
+          case "settings":
+            el.innerHTML = renderSettings();
+            break;
+          case "billing":
+            el.innerHTML = renderBilling();
+            break;
+          default:
+            el.innerHTML = renderDashboard();
+        }
+      }
+
+      function renderDashboard() {
+        const completed = SIMULATED_ANALYSES.filter(function (a) {
+          return a.status === "completed";
+        });
+        const avgScore = Math.round(
+          completed.reduce(function (s, a) {
+            return s + a.overallScore;
+          }, 0) / completed.length,
+        );
+        const avgPerf = Math.round(
+          completed.reduce(function (s, a) {
+            return s + a.performanceScore;
+          }, 0) / completed.length,
+        );
+        return (
+          '<div class="page-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><h1 class="page-title">Dashboard</h1><p class="page-subtitle">Overview of your website health monitoring.</p></div><button class="btn btn-primary" onclick="navigate(\'analyze\')">' +
+          ICONS.plus +
+          " New Analysis</button></div></div>" +
+          '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Total Analyses</div><div class="stat-value">' +
+          SIMULATED_ANALYSES.length +
+          '</div></div><div class="stat-card"><div class="stat-label">Avg Overall Score</div><div style="display:flex;align-items:center;gap:12px"><div class="stat-value">' +
+          avgScore +
+          "</div>" +
+          scoreRing(avgScore, 40) +
+          '</div></div><div class="stat-card"><div class="stat-label">Avg Performance</div><div style="display:flex;align-items:center;gap:12px"><div class="stat-value">' +
+          avgPerf +
+          "</div>" +
+          scoreRing(avgPerf, 40) +
+          '</div></div><div class="stat-card"><div class="stat-label">Top Issue Category</div><div class="stat-value" style="font-size:20px;color:var(--warning)">Performance</div></div></div>' +
+          '<div style="display:grid;grid-template-columns:2fr 1fr;gap:24px"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><div style="font-size:16px;font-weight:600">Overall Score Trend</div></div><div style="height:260px;position:relative"><svg width="100%" height="100%" viewBox="0 0 600 200" preserveAspectRatio="none"><defs><linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity="0.3"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs><polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="10,120 106,110 202,95 298,85 394,70 490,60 586,50"/><polygon fill="url(#grad1)" points="10,200 10,120 106,110 202,95 298,85 394,70 490,60 586,50 590,200"/></svg></div></div><div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="font-size:16px;font-weight:600">Recent Scans</h3><button class="btn btn-ghost btn-sm" onclick="navigate(\'history\')">View all</button></div><div class="card" style="padding:0;overflow:hidden">' +
+          completed
+            .slice(0, 5)
+            .map(function (a) {
+              return (
+                '<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border-subtle);cursor:pointer" onclick="currentAnalysisId=' +
+                a.id +
+                ";navigate('results',{id:" +
+                a.id +
+                '})">' +
+                scoreRing(a.overallScore, 36) +
+                '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+                a.url.replace(/^https?:\/\//, "") +
+                '</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">' +
+                new Date(a.createdAt).toLocaleDateString() +
+                "</div></div>" +
+                ICONS.arrowRight +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div></div></div>"
+        );
+      }
+
+      function renderAnalyze() {
+        return (
+          '<div class="analyze-container"><h1 class="analyze-title">Analyze Website</h1><p class="analyze-subtitle">Enter a URL to generate a comprehensive health report.</p><div class="analyze-form">' +
+          ICONS.search +
+          '<input class="input" id="analyze-url-input" type="url" placeholder="https://example.com" value="https://stripe.com"><button class="btn btn-primary" onclick="startAnalysis()">Analyze ' +
+          ICONS.arrowRight +
+          '</button></div><div id="scan-status"></div></div>'
+        );
+      }
+
+      function startAnalysis() {
+        const url =
+          document.getElementById("analyze-url-input").value ||
+          "https://example.com";
+        const newId = SIMULATED_ANALYSES.length + 1;
+        const scores = {
+          overallScore: 70 + Math.floor(Math.random() * 25),
+          seoScore: 65 + Math.floor(Math.random() * 30),
+          performanceScore: 60 + Math.floor(Math.random() * 35),
+          accessibilityScore: 70 + Math.floor(Math.random() * 25),
+          securityScore: 75 + Math.floor(Math.random() * 20),
+          uxScore: 65 + Math.floor(Math.random() * 30),
+          mobileScore: 68 + Math.floor(Math.random() * 27),
+        };
+        SIMULATED_ANALYSES.unshift({
+          id: newId,
+          url: url,
+          status: "completed",
+          overallScore: scores.overallScore,
+          seoScore: scores.seoScore,
+          performanceScore: scores.performanceScore,
+          accessibilityScore: scores.accessibilityScore,
+          securityScore: scores.securityScore,
+          uxScore: scores.uxScore,
+          mobileScore: scores.mobileScore,
+          createdAt: new Date().toISOString(),
+          aiSummary:
+            "Analysis complete. The site shows mixed results across categories with opportunities for improvement.",
+          issues: SIMULATED_ANALYSES[0].issues.slice(0, 3),
+        });
+        currentAnalysisId = newId;
+        setTimeout(function () {
+          navigate("results", { id: newId });
+        }, 500);
+      }
+
+      function renderResults() {
+        const a =
+          SIMULATED_ANALYSES.find(function (x) {
+            return x.id === currentAnalysisId;
+          }) || SIMULATED_ANALYSES[0];
+        const cats = [
+          { id: "seo", label: "SEO", icon: "globe", score: a.seoScore },
+          {
+            id: "performance",
+            label: "Performance",
+            icon: "zap",
+            score: a.performanceScore,
+          },
+          {
+            id: "accessibility",
+            label: "Accessibility",
+            icon: "checkCircle",
+            score: a.accessibilityScore,
+          },
+          {
+            id: "security",
+            label: "Security",
+            icon: "shield",
+            score: a.securityScore,
+          },
+          { id: "ux", label: "UX", icon: "lightbulb", score: a.uxScore },
+          {
+            id: "mobile",
+            label: "Mobile",
+            icon: "phone",
+            score: a.mobileScore,
+          },
+        ];
+        return (
+          '<div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;flex-wrap:wrap;gap:20px"><div><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><h1 class="page-title">Analysis Report</h1><span class="badge badge-success">Completed</span></div><div style="font-size:14px;color:var(--text-secondary);display:flex;align-items:center;gap:6px">' +
+          a.url +
+          " " +
+          ICONS.externalLink +
+          '</div><p style="font-size:13px;color:var(--text-muted);margin-top:4px">Analyzed on ' +
+          new Date(a.createdAt).toLocaleString() +
+          '</p></div><div style="display:flex;gap:12px;align-items:center"><button class="btn btn-secondary" onclick="downloadPDFById(' +
+          a.id +
+          ')">Download PDF</button><button class="btn btn-secondary" onclick="navigate(\'chat\')">Ask AI Consultant</button><div style="display:flex;align-items:center;gap:24px;padding:20px 28px;border-radius:var(--radius-xl);background:var(--surface);border:1px solid var(--primary-border);box-shadow:var(--glow)"><div><div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Overall Health</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px">Based on 6 metrics</div></div>' +
+          scoreRing(a.overallScore, 72) +
+          "</div></div></div>" +
+          (a.aiSummary
+            ? '<div class="card" style="background:var(--primary-bg);border-color:var(--primary-border);margin-bottom:24px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--primary);font-weight:600">' +
+              ICONS.lightbulb +
+              ' Executive Summary</div><p style="font-size:14px;line-height:1.7;color:var(--text)">' +
+              a.aiSummary +
+              "</p></div>"
+            : "") +
+          '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:32px">' +
+          cats
+            .map(function (c) {
+              return (
+                '<div style="padding:20px;border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--border);text-align:center"><div style="margin:0 auto 12px;color:var(--text-muted)">' +
+                ICONS[c.icon] +
+                "</div>" +
+                scoreRing(c.score, 56) +
+                '<div style="font-size:12px;color:var(--text-muted);margin-top:4px">' +
+                c.label +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          "</div>" +
+          '<h2 style="font-size:22px;font-weight:700;margin-bottom:16px">Action Plan</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px">' +
+          ["quick_win", "high_impact", "medium_effort"]
+            .map(function (priority, i) {
+              const issues = (a.issues || []).filter(function (iss) {
+                return iss.priority === priority;
+              });
+              const colors = [
+                "var(--success)",
+                "var(--primary)",
+                "var(--warning)",
+              ];
+              const labels = ["Quick Wins", "High Impact", "Medium Effort"];
+              return (
+                '<div style="border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--border);overflow:hidden"><div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:' +
+                colors[i] +
+                '">' +
+                [ICONS.zap, ICONS.barChart, ICONS.lightbulb][i] +
+                " " +
+                labels[i] +
+                " (" +
+                issues.length +
+                ")</div><div>" +
+                (issues.length
+                  ? issues
+                      .map(function (iss) {
+                        return (
+                          '<div style="padding:14px 20px;border-bottom:1px solid var(--border-subtle);font-size:13px"><div style="font-weight:500">' +
+                          iss.title +
+                          '</div><span class="badge badge-' +
+                          (iss.severity === "high" ? "warning" : "info") +
+                          '" style="margin-top:4px">' +
+                          iss.severity +
+                          "</span></div>"
+                        );
+                      })
+                      .join("")
+                  : '<div style="padding:14px 20px;color:var(--text-muted)">None found</div>') +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          "</div>" +
+          '<h2 style="font-size:22px;font-weight:700;margin-bottom:16px">Detailed Findings</h2><div style="display:flex;flex-direction:column;gap:12px">' +
+          (a.issues || [])
+            .map(function (iss) {
+              return (
+                '<div class="card" style="padding:0;overflow:hidden"><div style="padding:20px;display:flex;gap:16px"><span class="badge badge-' +
+                (iss.severity === "critical"
+                  ? "danger"
+                  : iss.severity === "high"
+                    ? "warning"
+                    : iss.severity === "medium"
+                      ? "info"
+                      : "success") +
+                '" style="height:fit-content;margin-top:2px">' +
+                iss.severity +
+                '</span><div style="flex:1"><h4 style="font-size:16px;font-weight:600;margin-bottom:4px">' +
+                iss.title +
+                '</h4><div style="display:flex;gap:8px;margin-bottom:8px"><span class="badge badge-primary">' +
+                iss.category +
+                "</span>" +
+                (iss.priority
+                  ? '<span style="font-size:12px;color:var(--text-muted)">Priority: ' +
+                    iss.priority.replace("_", " ") +
+                    "</span>"
+                  : "") +
+                "</div>" +
+                (iss.description
+                  ? '<p style="font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px">' +
+                    iss.description +
+                    "</p>"
+                  : "") +
+                (iss.aiSolution
+                  ? '<div style="background:var(--bg);border:1px solid var(--border-subtle);border-radius:8px;padding:14px"><div style="font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;display:flex;align-items:center;gap:4px">' +
+                    ICONS.zap +
+                    ' AI Suggested Fix</div><div style="font-size:13px;font-family:var(--font-mono);color:var(--text-secondary);line-height:1.6">' +
+                    iss.aiSolution +
+                    "</div></div>"
+                  : "") +
+                (iss.estimatedImpact
+                  ? '<div style="margin-top:8px;font-size:12px;color:var(--text-muted)"><strong>Estimated Impact:</strong> ' +
+                    iss.estimatedImpact +
+                    "</div>"
+                  : "") +
+                "</div></div></div>"
+              );
+            })
+            .join("") +
+          "</div></div>"
+        );
+      }
+
+      function renderChat() {
+        const a = currentAnalysisId
+          ? SIMULATED_ANALYSES.find(function (x) {
+              return x.id === currentAnalysisId;
+            })
+          : null;
+        if (!a) {
+          chatMessages = [];
+          return (
+            '<div style="max-width:600px;margin:0 auto;padding:40px 0;text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--primary-bg);border:1px solid var(--primary-border);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:var(--primary)">' +
+            ICONS.bot +
+            '</div><h1 style="font-size:28px;font-weight:700;margin-bottom:8px">AI Consultant</h1><p style="color:var(--text-secondary);margin-bottom:32px">Pick an analysis to start chatting.</p><div style="display:flex;flex-direction:column;gap:8px;text-align:left">' +
+            SIMULATED_ANALYSES.filter(function (x) {
+              return x.status === "completed";
+            })
+              .map(function (x) {
+                return (
+                  '<div class="card" style="cursor:pointer;padding:16px;display:flex;align-items:center;gap:12px" onclick="currentAnalysisId=' +
+                  x.id +
+                  ';chatMessages=[];renderPage()"><div style="width:40px;height:40px;border-radius:50%;background:var(--primary-bg);border:1px solid var(--primary-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--primary)">' +
+                  ICONS.globe +
+                  '</div><div style="flex:1;min-width:0"><div style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+                  x.url.replace(/^https?:\/\//, "") +
+                  '</div><div style="font-size:12px;color:var(--text-muted)">' +
+                  x.url +
+                  '</div></div><span class="badge badge-' +
+                  (x.overallScore >= 85
+                    ? "success"
+                    : x.overallScore >= 60
+                      ? "warning"
+                      : "danger") +
+                  '">' +
+                  x.overallScore +
+                  "/100</span></div>"
+                );
+              })
+              .join("") +
+            "</div></div>"
+          );
+        }
+        const domain = a.url.replace(/^https?:\/\//, "");
+        return (
+          '<div class="chat-container"><div class="chat-header"><div><h2 style="font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px">' +
+          ICONS.bot +
+          ' AI Consultant <span class="badge badge-primary" style="font-size:10px">AI Powered</span></h2><p style="font-size:13px;color:var(--text-secondary);margin-top:2px">Discussing <strong>' +
+          domain +
+          '</strong> — score <strong style="color:' +
+          (a.overallScore >= 85
+            ? "var(--success)"
+            : a.overallScore >= 60
+              ? "var(--warning)"
+              : "var(--danger)") +
+          '">' +
+          a.overallScore +
+          '/100</strong></p></div><div style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" onclick="navigate(\'results\')">View Report</button><button class="btn btn-ghost btn-sm" onclick="currentAnalysisId=null;chatMessages=[];renderPage()">Switch</button></div></div><div class="chat-messages" id="chat-messages"><div class="chat-msg"><div class="chat-avatar ai">' +
+          ICONS.bot +
+          "</div><div class=\"chat-bubble\">Hi! I'm your AI consultant. I've reviewed the analysis for <strong>" +
+          domain +
+          "</strong>. " +
+          a.aiSummary +
+          "</div></div>" +
+          (chatMessages.length === 0
+            ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">' +
+              [
+                "What are the biggest issues?",
+                "How can I improve SEO?",
+                "Give me a performance plan",
+                "What security issues?",
+              ]
+                .map(function (s) {
+                  return (
+                    '<button style="padding:8px 14px;border-radius:20px;font-size:13px;background:var(--surface);border:1px solid var(--border);cursor:pointer" onclick="sendChatMessage(\'' +
+                    s.replace(/'/g, "\\'") +
+                    "')\">" +
+                    ICONS.arrowRight +
+                    " " +
+                    s +
+                    "</button>"
+                  );
+                })
+                .join("") +
+              "</div>"
+            : "") +
+          chatMessages
+            .map(function (m) {
+              return (
+                '<div class="chat-msg ' +
+                (m.role === "user" ? "user" : "") +
+                '"><div class="chat-avatar ' +
+                (m.role === "user" ? "user" : "ai") +
+                '">' +
+                (m.role === "user" ? "JD" : ICONS.bot) +
+                '</div><div class="chat-bubble">' +
+                m.content +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          '</div><div class="chat-input-area"><form class="chat-input-form" onsubmit="event.preventDefault();sendChatMessage(document.getElementById(\'chat-input\').value)"><input class="input" id="chat-input" placeholder="Ask about performance, SEO, security..."><button class="btn btn-primary" type="submit">' +
+          ICONS.send +
+          " Send</button></form></div></div>"
+        );
+      }
+
+      function sendChatMessage(msg) {
+        if (!msg || !msg.trim()) return;
+        chatMessages.push({ role: "user", content: msg });
+        document.getElementById("chat-input").value = "";
+        const msgsEl = document.getElementById("chat-messages");
+        msgsEl.innerHTML +=
+          '<div class="chat-msg user"><div class="chat-avatar user">JD</div><div class="chat-bubble">' +
+          msg +
+          "</div></div>";
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+
+        setTimeout(function () {
+          const a = SIMULATED_ANALYSES.find(function (x) {
+            return x.id === currentAnalysisId;
+          });
+          const domain = a ? a.url.replace(/^https?:\/\//, "") : "website";
+          const lower = msg.toLowerCase();
+          let resp =
+            "Based on the analysis of " +
+            domain +
+            " (score: " +
+            (a ? a.overallScore : "N/A") +
+            "/100), I'd recommend focusing on the highest-severity issues first. What specific area would you like to explore?";
+
+          if (lower.includes("seo"))
+            resp =
+              "For " +
+              domain +
+              ", the SEO score is " +
+              (a ? a.seoScore : "N/A") +
+              "/100. Top fixes: add unique meta descriptions, implement JSON-LD structured data, and optimize H1 tags.";
+          else if (lower.includes("performance") || lower.includes("speed"))
+            resp =
+              "Performance score: " +
+              (a ? a.performanceScore : "N/A") +
+              "/100. Key improvements: convert images to WebP, add defer/async to scripts, and enable browser caching.";
+          else if (lower.includes("security"))
+            resp =
+              "Security score: " +
+              (a ? a.securityScore : "N/A") +
+              "/100. Priority actions: add Content-Security-Policy, enable HSTS with preload, and set Secure/HttpOnly flags on cookies.";
+          else if (
+            lower.includes("biggest") ||
+            lower.includes("first") ||
+            lower.includes("priority")
+          )
+            resp =
+              "Top priorities for " +
+              domain +
+              ":<br>1. " +
+              (a && a.issues && a.issues[0]
+                ? a.issues[0].title
+                : "Fix security headers") +
+              "<br>2. " +
+              (a && a.issues && a.issues[1]
+                ? a.issues[1].title
+                : "Optimize images") +
+              "<br>3. " +
+              (a && a.issues && a.issues[2]
+                ? a.issues[2].title
+                : "Add meta descriptions");
+
+          chatMessages.push({ role: "assistant", content: resp });
+          msgsEl.innerHTML +=
+            '<div class="chat-msg"><div class="chat-avatar ai">' +
+            ICONS.bot +
+            '</div><div class="chat-bubble">' +
+            resp +
+            "</div></div>";
+          msgsEl.scrollTop = msgsEl.scrollHeight;
+        }, 500);
+      }
+
+      function renderReports() {
+        return (
+          '<div class="page-header"><h1 class="page-title">Reports</h1><p class="page-subtitle">Download and share your analysis reports.</p></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">' +
+          SIMULATED_ANALYSES.map(function (a) {
+            return (
+              '<div class="card" style="cursor:pointer" onclick="currentAnalysisId=' +
+              a.id +
+              ";navigate('results',{id:" +
+              a.id +
+              '})"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div style="font-weight:600;font-size:15px">' +
+              a.url.replace(/^https?:\/\//, "") +
+              '</div><div style="font-size:12px;color:var(--text-muted)">' +
+              new Date(a.createdAt).toLocaleDateString() +
+              "</div></div>" +
+              scoreRing(a.overallScore, 44) +
+              '</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();downloadPDFById(' +
+              a.id +
+              ')">' +
+              ICONS.file +
+              ' PDF</button><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">' +
+              ICONS.externalLink +
+              " Share</button></div></div>"
+            );
+          }).join("") +
+          "</div>"
+        );
+      }
+
+      function renderCompetitor() {
+        const sites = SIMULATED_ANALYSES.slice(0, 3);
+        return (
+          '<div class="page-header"><h1 class="page-title">Competitor Comparison</h1><p class="page-subtitle">Compare websites side by side.</p></div><div class="card" style="padding:0;overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="background:var(--bg)"><th style="padding:14px 20px;text-align:left;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px;color:var(--text-secondary)">Metric</th>' +
+          sites
+            .map(function (s) {
+              return (
+                '<th style="padding:14px 20px;text-align:left;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px">' +
+                s.url.replace(/^https?:\/\//, "") +
+                "</th>"
+              );
+            })
+            .join("") +
+          "</tr></thead><tbody>" +
+          [
+            "overallScore",
+            "seoScore",
+            "performanceScore",
+            "accessibilityScore",
+            "securityScore",
+            "uxScore",
+            "mobileScore",
+          ]
+            .map(function (key, i) {
+              const labels = [
+                "Overall Score",
+                "SEO",
+                "Performance",
+                "Accessibility",
+                "Security",
+                "UX",
+                "Mobile",
+              ];
+              const vals = sites.map(function (s) {
+                return s[key];
+              });
+              const max = Math.max.apply(null, vals);
+              return (
+                '<tr><td style="padding:14px 20px;border-bottom:1px solid var(--border-subtle);font-weight:500">' +
+                labels[i] +
+                "</td>" +
+                vals
+                  .map(function (v) {
+                    return (
+                      '<td style="padding:14px 20px;border-bottom:1px solid var(--border-subtle);' +
+                      (v === max
+                        ? "color:var(--success);font-weight:600"
+                        : "") +
+                      '">' +
+                      v +
+                      "/100" +
+                      (v === max ? " ★" : "") +
+                      "</td>"
+                    );
+                  })
+                  .join("") +
+                "</tr>"
+              );
+            })
+            .join("") +
+          "</tbody></table></div>"
+        );
+      }
+
+      function renderAnalytics() {
+        const completed = SIMULATED_ANALYSES.filter(function (a) {
+          return a.status === "completed";
+        });
+        return (
+          '<div class="page-header"><h1 class="page-title">Analytics</h1><p class="page-subtitle">Track improvements over time.</p></div><div class="stats-grid" style="margin-bottom:24px"><div class="stat-card"><div class="stat-label">Total Analyses</div><div class="stat-value">' +
+          SIMULATED_ANALYSES.length +
+          '</div></div><div class="stat-card"><div class="stat-label">Avg Score Improvement</div><div class="stat-value" style="color:var(--success)">+12.4%</div></div><div class="stat-card"><div class="stat-label">Issues Resolved</div><div class="stat-value">47</div></div><div class="stat-card"><div class="stat-label">Best Performing</div><div class="stat-value" style="font-size:18px">' +
+          (completed.length
+            ? completed
+                .reduce(function (best, a) {
+                  return a.overallScore > best.overallScore ? a : best;
+                })
+                .url.replace(/^https?:\/\//, "")
+            : "N/A") +
+          '</div></div></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px"><div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:20px">Score Trends</div><svg width="100%" height="200" viewBox="0 0 500 180" preserveAspectRatio="none"><polyline fill="none" stroke="var(--primary)" stroke-width="2" points="10,100 77,95 144,85 211,78 278,70 345,65 412,58 479,50"/></svg><div style="display:flex;gap:20px;margin-top:12px;font-size:12px"><span style="color:var(--primary)">— Overall</span></div></div><div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:20px">Category Breakdown</div><div style="display:flex;flex-direction:column;gap:14px">' +
+          [
+            {
+              label: "SEO",
+              score: Math.round(
+                completed.reduce(function (s, a) {
+                  return s + a.seoScore;
+                }, 0) / completed.length,
+              ),
+              color: "var(--info)",
+            },
+            {
+              label: "Performance",
+              score: Math.round(
+                completed.reduce(function (s, a) {
+                  return s + a.performanceScore;
+                }, 0) / completed.length,
+              ),
+              color: "var(--warning)",
+            },
+            {
+              label: "Accessibility",
+              score: Math.round(
+                completed.reduce(function (s, a) {
+                  return s + a.accessibilityScore;
+                }, 0) / completed.length,
+              ),
+              color: "var(--success)",
+            },
+            {
+              label: "Security",
+              score: Math.round(
+                completed.reduce(function (s, a) {
+                  return s + a.securityScore;
+                }, 0) / completed.length,
+              ),
+              color: "var(--primary)",
+            },
+          ]
+            .map(function (c) {
+              return (
+                '<div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><span>' +
+                c.label +
+                '</span><span style="font-weight:600">' +
+                c.score +
+                '/100</span></div><div class="progress"><div class="progress-bar" style="width:' +
+                c.score +
+                "%;background:" +
+                c.color +
+                '"></div></div></div>'
+              );
+            })
+            .join("") +
+          "</div></div></div>"
+        );
+      }
+
+      function renderRedesign() {
+        return (
+          '<div class="page-header"><h1 class="page-title">AI Redesign Studio</h1><p class="page-subtitle">Generate AI-powered redesign concepts.</p></div><div style="margin-bottom:24px"><label style="font-size:14px;font-weight:500;margin-bottom:8px;display:block">Select page type</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">' +
+          [
+            "Homepage",
+            "Landing Page",
+            "Pricing Page",
+            "Dashboard",
+            "Contact Page",
+            "Blog Post",
+          ]
+            .map(function (p, i) {
+              return (
+                '<div style="padding:20px;border-radius:var(--radius-lg);background:var(--surface);border:2px solid ' +
+                (selectedPageType === p ? "var(--primary)" : "var(--border)") +
+                ';cursor:pointer;text-align:center" onclick="selectPageType(\'' +
+                p +
+                '\')"><div style="font-size:24px;margin-bottom:8px">' +
+                ["🏠", "🚀", "💳", "📊", "📧", "📝"][i] +
+                '</div><div style="font-weight:500;font-size:14px">' +
+                p +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          '</div></div><button class="btn btn-primary btn-lg" style="margin-bottom:32px" id="generate-btn" onclick="generateRedesign()">Generate Redesign ' +
+          ICONS.zap +
+          '</button><div id="redesign-result"></div>'
+        );
+      }
+
+      function selectPageType(type) {
+        selectedPageType = type;
+        renderPage();
+      }
+
+      function generateRedesign() {
+        const btn = document.getElementById("generate-btn");
+        const resultEl = document.getElementById("redesign-result");
+        btn.disabled = true;
+        btn.textContent = "Generating...";
+        resultEl.innerHTML =
+          '<div style="text-align:center;padding:40px;color:var(--text-muted)">Generating redesign concept...</div>';
+
+        setTimeout(function () {
+          redesignData = {
+            headline: "Transform Your Digital Presence",
+            subheadline: "Modern solutions for today's challenges",
+            cta: "Get Started",
+            features: ["Lightning Fast", "Secure by Design", "Built to Scale"],
+          };
+
+          resultEl.innerHTML =
+            '<div><h3 style="font-size:18px;font-weight:600;margin-bottom:16px">AI-Generated Design Concept</h3><div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);background:var(--surface)"><div style="display:grid;grid-template-columns:1fr 1fr"><div style="padding:20px;border-right:1px solid var(--border)"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:12px">Generic Template</div><div style="background:var(--bg);border-radius:8px;padding:20px;min-height:240px"><div style="background:var(--border);height:14px;width:60%;border-radius:4px;margin-bottom:12px"></div><div style="background:var(--border);height:10px;width:80%;border-radius:4px;margin-bottom:8px"></div><div style="background:var(--border);height:10px;width:70%;border-radius:4px;margin-bottom:20px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--border-subtle);height:70px;border-radius:8px"></div><div style="background:var(--border-subtle);height:70px;border-radius:8px"></div></div></div></div><div style="padding:20px"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:12px">AI Redesign</div><div style="background:linear-gradient(135deg,var(--primary-bg),var(--violet-bg));border-radius:8px;padding:20px;min-height:240px;border:1px solid var(--primary-border)"><div style="font-size:20px;font-weight:700;color:var(--primary);margin-bottom:8px">' +
+            redesignData.headline +
+            '</div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.5">' +
+            redesignData.subheadline +
+            '</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px">' +
+            redesignData.features
+              .map(function (f) {
+                return (
+                  '<div style="background:var(--primary-bg);padding:12px;border-radius:8px;border:1px solid var(--primary-border);font-size:12px;font-weight:500;text-align:center">' +
+                  f +
+                  "</div>"
+                );
+              })
+              .join("") +
+            '</div><div style="background:var(--primary);color:#fff;padding:12px 24px;border-radius:8px;font-weight:600;display:inline-block;box-shadow:0 4px 16px rgba(99,102,241,0.3)">' +
+            redesignData.cta +
+            '</div></div></div></div></div><div class="card" style="margin-top:20px"><h4 style="font-weight:600;margin-bottom:12px">Design Recommendations</h4><div style="display:grid;gap:12px"><div style="display:flex;gap:12px"><span style="color:var(--primary);font-weight:600;min-width:100px">Color:</span><span style="color:var(--text-secondary)">Deep blues with vibrant accent colors</span></div><div style="display:flex;gap:12px"><span style="color:var(--primary);font-weight:600;min-width:100px">Layout:</span><span style="color:var(--text-secondary)">Clean, minimal with bold typography</span></div></div></div><div style="margin-top:20px;display:flex;gap:12px"><button class="btn btn-primary" onclick="exportRedesignHTML()">' +
+            ICONS.file +
+            " Export HTML</button><button class=\"btn btn-ghost\" onclick=\"document.getElementById('redesign-result').innerHTML=''\">Dismiss</button></div></div>";
+
+          btn.disabled = false;
+          btn.innerHTML = "Generate Redesign " + ICONS.zap;
+        }, 1500);
+      }
+
+      function exportRedesignHTML() {
+        if (!redesignData) return;
+        const html =
+          '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>' +
+          selectedPageType +
+          ' - AI Generated</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#f0f4ff,#e8f0fe);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.container{max-width:800px;width:100%;background:white;border-radius:16px;padding:48px;box-shadow:0 20px 60px rgba(0,0,0,0.1)}h1{font-size:42px;font-weight:700;color:#1a1a1a;margin-bottom:16px}p{font-size:18px;color:#666;line-height:1.6;margin-bottom:32px}.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px}.feature{background:#f8f9ff;padding:20px;border-radius:12px;border:1px solid #e0e7ff;text-align:center;font-weight:500;color:#4f46e5}.cta{display:inline-block;background:#4f46e5;color:white;padding:14px 32px;border-radius:10px;font-weight:600;text-decoration:none;box-shadow:0 4px 16px rgba(79,70,229,0.3)}</style></head><body><div class="container"><h1>' +
+          redesignData.headline +
+          "</h1><p>" +
+          redesignData.subheadline +
+          '</p><div class="features">' +
+          redesignData.features
+            .map(function (f) {
+              return '<div class="feature">' + f + "</div>";
+            })
+            .join("") +
+          '</div><a href="#" class="cta">' +
+          redesignData.cta +
+          "</a></div></body></html>";
+
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download =
+          selectedPageType.toLowerCase().replace(/\s+/g, "-") +
+          "-redesign.html";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderHistory() {
+        return (
+          '<div class="page-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><h1 class="page-title">Analysis History</h1><p class="page-subtitle">Review your past analyses.</p></div><div class="input-icon" style="width:280px">' +
+          ICONS.search +
+          '<input class="input" placeholder="Search domains..."></div></div></div><div class="card" style="padding:0;overflow:hidden"><table style="width:100%;border-collapse:collapse"><thead><tr style="background:var(--bg)"><th style="padding:14px 16px;text-align:left;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px;color:var(--text-secondary)">URL</th><th style="padding:14px 16px;text-align:left;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px;color:var(--text-secondary)">Status</th><th style="padding:14px 16px;text-align:center;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px;color:var(--text-secondary)">Score</th><th style="padding:14px 16px;text-align:left;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px;color:var(--text-secondary)">Date</th><th style="padding:14px 16px;text-align:right;border-bottom:1px solid var(--border-subtle);font-weight:600;font-size:13px;color:var(--text-secondary)">Actions</th></tr></thead><tbody>' +
+          SIMULATED_ANALYSES.map(function (a) {
+            return (
+              '<tr style="transition:background 0.2s"><td style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);font-weight:500">' +
+              a.url.replace(/^https?:\/\//, "") +
+              '</td><td style="padding:14px 16px;border-bottom:1px solid var(--border-subtle)"><span class="badge badge-' +
+              (a.status === "completed" ? "success" : "warning") +
+              '">' +
+              a.status +
+              '</span></td><td style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);text-align:center">' +
+              scoreRing(a.overallScore, 32) +
+              '</td><td style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);color:var(--text-muted);font-size:13px">' +
+              new Date(a.createdAt).toLocaleDateString() +
+              '</td><td style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);text-align:right"><button class="btn btn-ghost btn-sm" onclick="currentAnalysisId=' +
+              a.id +
+              ";navigate('results',{id:" +
+              a.id +
+              '})">' +
+              ICONS.arrowRight +
+              "</button></td></tr>"
+            );
+          }).join("") +
+          "</tbody></table></div>"
+        );
+      }
+
+      function renderSettings() {
+        const theme = document.documentElement.getAttribute("data-theme");
+        return (
+          '<div class="page-header"><h1 class="page-title">Settings</h1><p class="page-subtitle">Manage your preferences.</p></div><div style="display:flex;flex-direction:column;gap:20px;max-width:720px"><div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px">' +
+          ICONS.settings +
+          ' Appearance</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Customize the look and feel.</div><div style="display:flex;gap:12px">' +
+          [
+            { id: "light", icon: "☀️", label: "Light" },
+            { id: "dark", icon: "🌙", label: "Dark" },
+            { id: "system", icon: "🖥️", label: "System" },
+          ]
+            .map(function (t) {
+              return (
+                '<div style="flex:1;padding:16px;border:2px solid ' +
+                (theme === t.id ? "var(--primary)" : "var(--border)") +
+                ";border-radius:var(--radius);text-align:center;cursor:pointer\" onclick=\"document.documentElement.setAttribute('data-theme','" +
+                t.id +
+                "');localStorage.setItem('sitesense-theme','" +
+                t.id +
+                '\');renderPage()"><div style="font-size:24px;margin-bottom:8px">' +
+                t.icon +
+                '</div><div style="font-size:13px;font-weight:500">' +
+                t.label +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          '</div></div><div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px">' +
+          ICONS.bell +
+          ' Notifications</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Choose what alerts to receive.</div><div style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div><div style="font-size:14px;font-weight:500">Analysis Completed</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Email when analysis finishes</div></div><div style="width:44px;height:24px;border-radius:12px;background:var(--primary);position:relative;cursor:pointer"><div style="position:absolute;top:3px;left:23px;width:18px;height:18px;border-radius:50%;background:#fff"></div></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0"><div><div style="font-size:14px;font-weight:500">Weekly Report</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Weekly summary of site health</div></div><div style="width:44px;height:24px;border-radius:12px;background:var(--primary);position:relative;cursor:pointer"><div style="position:absolute;top:3px;left:23px;width:18px;height:18px;border-radius:50%;background:#fff"></div></div></div></div></div><div class="card"><div style="font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px">Profile</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div><label style="font-size:13px;font-weight:500;margin-bottom:4px;display:block">First Name</label><input class="input" value="John"></div><div><label style="font-size:13px;font-weight:500;margin-bottom:4px;display:block">Last Name</label><input class="input" value="Doe"></div></div><div style="margin-bottom:16px"><label style="font-size:13px;font-weight:500;margin-bottom:4px;display:block">Email</label><input class="input" value="john@example.com" type="email"></div><button class="btn btn-primary">Save Changes</button></div></div>'
+        );
+      }
+
+      function renderBilling() {
+        return (
+          '<div class="page-header" style="text-align:center"><h1 class="page-title">Plans & Billing</h1><p class="page-subtitle">Choose the right plan.</p></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px">' +
+          [
+            {
+              name: "Pro",
+              price: "$29",
+              period: "/mo",
+              desc: "For developers",
+              features: ["100 Analyses/month", "Basic AI", "30-day History"],
+              popular: false,
+              current: true,
+            },
+            {
+              name: "Business",
+              price: "$99",
+              period: "/mo",
+              desc: "For teams",
+              features: [
+                "1,000 Analyses/month",
+                "Advanced AI",
+                "Unlimited History",
+                "Priority Support",
+              ],
+              popular: true,
+              current: false,
+            },
+            {
+              name: "Enterprise",
+              price: "Custom",
+              period: "",
+              desc: "For organizations",
+              features: [
+                "Unlimited Analyses",
+                "Custom AI",
+                "API Access",
+                "Dedicated Manager",
+              ],
+              popular: false,
+              current: false,
+            },
+          ]
+            .map(function (p) {
+              return (
+                '<div class="card" style="' +
+                (p.popular
+                  ? "border-color:var(--primary);box-shadow:var(--glow);position:relative"
+                  : "") +
+                '">' +
+                (p.popular
+                  ? '<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:4px 16px;border-radius:20px;font-size:12px;font-weight:600">Popular</div>'
+                  : "") +
+                '<div style="font-size:18px;font-weight:600;margin-bottom:4px">' +
+                p.name +
+                '</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">' +
+                p.desc +
+                '</div><div style="font-size:36px;font-weight:700;letter-spacing:-0.03em;margin-bottom:4px">' +
+                p.price +
+                '<span style="font-size:14px;font-weight:400;color:var(--text-muted)">' +
+                p.period +
+                '</span></div><div style="margin:20px 0;display:flex;flex-direction:column;gap:10px">' +
+                p.features
+                  .map(function (f) {
+                    return (
+                      '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="color:var(--success)">' +
+                      ICONS.check +
+                      "</span>" +
+                      f +
+                      "</div>"
+                    );
+                  })
+                  .join("") +
+                '</div><button class="btn ' +
+                (p.current
+                  ? "btn-secondary"
+                  : p.popular
+                    ? "btn-primary"
+                    : "btn-secondary") +
+                '" style="width:100%">' +
+                (p.current
+                  ? "Current Plan"
+                  : p.popular
+                    ? "Upgrade"
+                    : "Contact Sales") +
+                "</button></div>"
+              );
+            })
+            .join("") +
+          '</div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px">' +
+          ICONS.credit +
+          ' Payment Method</div><div style="font-size:13px;color:var(--text-muted);margin-top:4px">Visa ending in 4242</div></div><button class="btn btn-secondary btn-sm">Update</button></div>'
+        );
+      }
+
+      function downloadPDFById(id) {
+        const analysis = SIMULATED_ANALYSES.find(function (a) {
+          return a.id === id;
+        });
+        if (analysis) downloadPDF(analysis);
+      }
+
+      function downloadPDF(analysis) {
+        const a = analysis;
+        const printWindow = window.open("", "_blank");
+        const scoreColor = function (score) {
+          return score >= 90 ? "#059669" : score >= 70 ? "#d97706" : "#dc2626";
+        };
+
+        const htmlContent =
+          "<!DOCTYPE html><html><head><title>SiteSense AI Report - " +
+          a.url +
+          "</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;line-height:1.6;color:#333;padding:40px}.header{text-align:center;margin-bottom:40px;padding-bottom:20px;border-bottom:3px solid #4f46e5}.logo{font-size:28px;font-weight:700;color:#4f46e5;margin-bottom:8px}.url{font-size:14px;color:#666}.date{font-size:12px;color:#999;margin-top:8px}.overall-score{text-align:center;margin:40px 0}.score-circle{display:inline-block;width:120px;height:120px;border-radius:50%;border:8px solid #e5e7eb;line-height:120px;font-size:36px;font-weight:700;color:" +
+          scoreColor(a.overallScore) +
+          '}.score-label{font-size:14px;color:#666;margin-top:8px}.scores-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:40px 0}.score-card{padding:20px;border:1px solid #e5e7eb;border-radius:8px;text-align:center}.score-card h3{font-size:14px;color:#666;margin-bottom:8px}.score-card .score{font-size:32px;font-weight:700}.section{margin:40px 0}.section h2{font-size:20px;font-weight:600;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #e5e7eb}.summary{background:#f8f9ff;padding:20px;border-radius:8px;border-left:4px solid #4f46e5;margin:20px 0}.issue{padding:16px;margin-bottom:12px;border:1px solid #e5e7eb;border-radius:8px}.issue-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.badge{padding:4px 12px;border-radius:12px;font-size:11px;font-weight:600}.badge.critical{background:#fee2e2;color:#dc2626}.badge.high{background:#fef3c7;color:#d97706}.badge.medium{background:#dbeafe;color:#2563eb}.badge.low{background:#d1fae5;color:#059669}.badge.category{background:#ede9fe;color:#7c3aed}.description{color:#666;font-size:14px;margin:8px 0}.solution{background:#f0fdf4;padding:12px;border-radius:6px;margin-top:8px;font-size:13px}.solution strong{color:#059669}.impact{font-size:12px;color:#666;margin-top:8px;font-style:italic}.footer{margin-top:60px;padding-top:20px;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#999}@media print{body{padding:20px}}</style></head><body><div class="header"><div class="logo">SiteSense AI</div><div class="url">' +
+          a.url +
+          '</div><div class="date">Report Generated: ' +
+          new Date(a.createdAt).toLocaleString() +
+          '</div></div><div class="overall-score"><div class="score-circle" style="border-color:' +
+          scoreColor(a.overallScore) +
+          '">' +
+          a.overallScore +
+          '</div><div class="score-label">Overall Website Health Score</div></div><div class="scores-grid"><div class="score-card"><h3>SEO</h3><div class="score" style="color:' +
+          scoreColor(a.seoScore) +
+          '">' +
+          a.seoScore +
+          '</div></div><div class="score-card"><h3>Performance</h3><div class="score" style="color:' +
+          scoreColor(a.performanceScore) +
+          '">' +
+          a.performanceScore +
+          '</div></div><div class="score-card"><h3>Accessibility</h3><div class="score" style="color:' +
+          scoreColor(a.accessibilityScore) +
+          '">' +
+          a.accessibilityScore +
+          '</div></div><div class="score-card"><h3>Security</h3><div class="score" style="color:' +
+          scoreColor(a.securityScore) +
+          '">' +
+          a.securityScore +
+          '</div></div><div class="score-card"><h3>UX</h3><div class="score" style="color:' +
+          scoreColor(a.uxScore) +
+          '">' +
+          a.uxScore +
+          '</div></div><div class="score-card"><h3>Mobile</h3><div class="score" style="color:' +
+          scoreColor(a.mobileScore) +
+          '">' +
+          a.mobileScore +
+          "</div></div></div>" +
+          (a.aiSummary
+            ? '<div class="section"><h2>Executive Summary</h2><div class="summary">' +
+              a.aiSummary +
+              "</div></div>"
+            : "") +
+          '<div class="section"><h2>Detailed Findings (' +
+          (a.issues || []).length +
+          " issues)</h2>" +
+          (a.issues || [])
+            .map(function (issue) {
+              return (
+                '<div class="issue"><div class="issue-header"><div style="font-weight:600">' +
+                issue.title +
+                '</div><span class="badge ' +
+                issue.severity +
+                '">' +
+                issue.severity +
+                '</span></div><span class="badge category">' +
+                issue.category +
+                "</span>" +
+                (issue.description
+                  ? '<div class="description">' + issue.description + "</div>"
+                  : "") +
+                (issue.aiSolution
+                  ? '<div class="solution"><strong>AI Recommendation:</strong> ' +
+                    issue.aiSolution +
+                    "</div>"
+                  : "") +
+                (issue.estimatedImpact
+                  ? '<div class="impact">Estimated Impact: ' +
+                    issue.estimatedImpact +
+                    "</div>"
+                  : "") +
+                "</div>"
+              );
+            })
+            .join("") +
+          '</div><div class="footer"><p>Generated by SiteSense AI</p><p style="margin-top:20px;color:#4f46e5;font-weight:600">Use Ctrl+P or Cmd+P to save as PDF</p></div></body></html>';
+
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+        printWindow.onload = function () {
+          setTimeout(function () {
+            printWindow.print();
+          }, 500);
+        };
+      }
+
+      initTheme();
+      navigate("landing");
+    </script>
+  </body>
+</html>
